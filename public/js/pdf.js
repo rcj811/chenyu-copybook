@@ -75,5 +75,11 @@ export async function downloadPdf(svgs, fileName, onProgress) {
     doc.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
     await new Promise(r => setTimeout(r, 0)); // 讓畫面有機會更新進度
   }
-  doc.save(fileName);
+  const blob = doc.output('blob');
+  return URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
 }
+
+// iPhone / iPad 的 Safari：產生完 PDF 後不能自動下載（不是手指點的就會被擋），
+// 所以改成顯示一個「開啟 PDF」按鈕讓使用者自己點。
+export const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

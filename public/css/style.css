@@ -135,3 +135,8 @@ textarea.content-box:focus { outline: 3px solid rgba(181,71,47,.2); }
 .save-page-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; max-width: 420px; }
 .save-page-btns .btn { font-size: 17px; padding: 12px; }
 #curName { color: var(--ink); }
+
+.pdf-link { width: 100%; margin-top: 8px; text-decoration: none; background: #3a9d5d; border-color: #3a9d5d; color: #fff; font-size: 16px; }
+/* iPhone/iPad：輸入框字小於 16px 時 Safari 會自動放大畫面 */
+input[type=text], textarea, select { font-size: 16px; }
+.seg button { -webkit-appearance: none; appearance: none; }

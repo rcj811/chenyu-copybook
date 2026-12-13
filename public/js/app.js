@@ -1,5 +1,5 @@
 import { A4, layout, cellPos, verticalGlyph, isPunct } from './layout.js';
-import { downloadPdf } from './pdf.js';
+import { downloadPdf, isIOS } from './pdf.js';
 import { initSaves } from './saves.js';
 
 const $ = (id) => document.getElementById(id);
@@ -66,13 +66,26 @@ $('print').addEventListener('click', async () => {
   window.print();
 });
 
+let pdfUrl = null;
 $('pdf').addEventListener('click', async () => {
-  const btn = $('pdf'), label = btn.textContent;
-  btn.disabled = true;
+  const btn = $('pdf'), label = btn.textContent, link = $('pdfLink');
+  btn.disabled = true; link.hidden = true;
   try {
     const svgs = [...document.querySelectorAll('#pages svg')];
     const name = (state.title.trim() || '辰宇落雁字帖').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
-    await downloadPdf(svgs, name, (i, n) => { btn.textContent = `產生中… ${i} / ${n} 頁`; });
+    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
+    pdfUrl = await downloadPdf(svgs, name, (i, n) => { btn.textContent = `產生中… ${i} / ${n} 頁`; });
+    link.href = pdfUrl; link.download = name;
+    if (isIOS) {
+      // Safari 要使用者自己點，才會打開 PDF
+      link.textContent = '✅ PDF 好了，點這裡開啟（再按分享 → 列印）';
+      link.hidden = false;
+      link.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    } else {
+      link.textContent = '沒有自動下載？點這裡';
+      link.hidden = false;
+      link.click();
+    }
   } catch (e) {
     alert('PDF 產生失敗：' + (e && e.message || e));
   } finally {
