@@ -109,33 +109,79 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     $('openPage').hidden = false;
     $('openSearch').value = ''; $('openMsg').textContent = '';
     document.body.style.overflow = 'hidden';
-    try { history.pushState({ openPage: 1 }, ''); } catch (e) {}
+    try { history.pushState({ overlay: 'open' }, ''); } catch (e) {}
     refresh();
   }
   function hideOpenPage(fromHistory) {
     if ($('openPage').hidden) return;
     $('openPage').hidden = true;
     document.body.style.overflow = '';
-    if (!fromHistory && history.state && history.state.openPage) history.back();
+    if (!fromHistory && history.state && history.state.overlay) history.back();
   }
   $('openBtn').onclick = showOpenPage;
   $('openBack').onclick = () => hideOpenPage(false);
   $('openSearch').oninput = renderList;
-  window.addEventListener('popstate', () => hideOpenPage(true)); // 手機的「返回」鍵也能關掉
+  window.addEventListener('popstate', () => { hideOpenPage(true); hideSavePage(true); }); // 手機的「返回」鍵也能關掉
+
+  let currentName = '';
+  function setCurrent(id, name) {
+    currentId = id; currentName = id ? name : '';
+    $('curName').textContent = id ? `目前開著：「${name}」` : '目前是新的一份（還沒存檔）';
+  }
+
+  function defaultName(snap) {
+    return snap.settings.title.trim() || [...snap.text.replace(/\s/g, '')].slice(0, 12).join('') || '未命名字帖';
+  }
+
+  // ---------- 儲存檔案頁面 ----------
+  function pageMsg(t, warn) { $('savePageMsg').textContent = t; $('savePageMsg').classList.toggle('warn', !!warn); }
+  function showSavePage() {
+    const snap = getSnapshot();
+    $('saveName').value = currentId ? currentName : defaultName(snap);
+    $('saveOverwrite').hidden = !currentId;
+    $('saveOverwrite').textContent = `💾 儲存（覆蓋「${currentName}」）`;
+    $('saveNew').textContent = currentId ? '💾 另存成新檔' : '💾 儲存';
+    $('saveWhere').textContent = store.kind === 'cloud' ? '存到雲端（任何裝置登入都看得到）' : '存在這台裝置（登入 Google 可存雲端）';
+    const chars = [...snap.text.replace(/\s/g, '')].length;
+    $('saveInfo').textContent = `內容 ${chars} 字，連同目前所有版面設定一起存。`;
+    pageMsg('');
+    $('savePage').hidden = false;
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ overlay: 'save' }, ''); } catch (e) {}
+    setTimeout(() => { $('saveName').focus(); $('saveName').select(); }, 50);
+  }
+  function hideSavePage(fromHistory) {
+    if ($('savePage').hidden) return;
+    $('savePage').hidden = true;
+    document.body.style.overflow = '';
+    if (!fromHistory && history.state && history.state.overlay) history.back();
+  }
 
   async function doSave(asNew) {
     const snap = getSnapshot();
-    const name = $('saveName').value.trim() || snap.settings.title.trim() || [...snap.text.replace(/\s/g, '')].slice(0, 12).join('') || '未命名字帖';
+    const name = $('saveName').value.trim();
+    if (!name) { pageMsg('請輸入檔案名稱', true); $('saveName').focus(); return; }
     const chars = [...snap.text.replace(/\s/g, '')].length;
-    if ([...snap.text].length > MAX_CHARS) { msg(`文章太長（超過 ${MAX_CHARS} 字），無法存檔，請分成幾份。`, true); return; }
-    msg('儲存中…');
+    if ([...snap.text].length > MAX_CHARS) { pageMsg(`文章太長（超過 ${MAX_CHARS} 字），無法存檔，請分成幾份。`, true); return; }
+    let targetId = asNew ? null : currentId;
+    // 名稱和別的存檔一樣：問要不要覆蓋那一份
     try {
-      currentId = await store.save(asNew ? null : currentId, { name, text: snap.text, settings: snap.settings, chars });
-      $('saveName').value = name;
-      msg(`已儲存「${name}」${store.kind === 'cloud' ? '到雲端' : '在這台裝置'}。`);
+      const all = await store.list();
+      const same = all.find(x => x.name === name && x.id !== targetId);
+      if (same) {
+        if (!confirm(`已經有一個叫「${name}」的存檔，要覆蓋它嗎？\n（按「取消」可以回去改名稱）`)) return;
+        targetId = same.id;
+      }
+    } catch (e) { /* 讀不到清單就照常存 */ }
+    pageMsg('儲存中…');
+    try {
+      const id = await store.save(targetId, { name, text: snap.text, settings: snap.settings, chars });
+      setCurrent(id, name);
+      msg(`✅ 已儲存「${name}」${store.kind === 'cloud' ? '到雲端' : '在這台裝置'}。`);
+      hideSavePage(false);
       refresh();
     } catch (e) {
-      msg('儲存失敗：' + (e.message || e) + (store.kind === 'local' ? '（瀏覽器空間可能不夠，建議登入存雲端）' : ''), true);
+      pageMsg('儲存失敗：' + (e.message || e) + (store.kind === 'local' ? '（瀏覽器空間可能不夠，建議登入存雲端）' : ''), true);
     }
   }
 
@@ -144,8 +190,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     try {
       const rec = await store.get(id);
       if (!rec) { msg('找不到這個存檔', true); return refresh(); }
-      currentId = id;
-      $('saveName').value = rec.name || '';
+      setCurrent(id, rec.name || '（未命名）');
       applySnapshot({ text: rec.text || '', settings: rec.settings || {} });
       msg(`已開啟「${rec.name}」，文章和設定都還原了。`);
       hideOpenPage(false);
@@ -157,7 +202,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     if (!confirm(`確定要刪除「${it.name}」嗎？刪除後無法復原。`)) return;
     try {
       await store.remove(it.id);
-      if (currentId === it.id) { currentId = null; $('saveName').value = ''; }
+      if (currentId === it.id) setCurrent(null);
       msg(`已刪除「${it.name}」。`);
       refresh();
     } catch (e) { msg('刪除失敗：' + (e.message || e), true); }
@@ -179,10 +224,19 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     refresh();
   }
 
-  $('saveBtn').onclick = () => doSave(false);
-  $('saveAsBtn').onclick = () => doSave(true);
+  $('saveBtn').onclick = showSavePage;
+  $('saveOverwrite').onclick = () => doSave(false);
+  $('saveNew').onclick = () => doSave(true);
+  $('saveCancel').onclick = () => hideSavePage(false);
+  $('saveBack').onclick = () => hideSavePage(false);
+  $('saveName').addEventListener('keydown', e => { if (e.key === 'Enter') doSave(!currentId); });
   $('uploadLocal').onclick = uploadLocal;
-  $('newDoc').onclick = () => { currentId = null; $('saveName').value = ''; msg('之後按「儲存」會存成新的一份。'); refresh(); };
+  $('newDoc').onclick = () => {
+    if (!confirm('要開新的一份嗎？目前的文章會清空（已存檔的不受影響）。')) return;
+    setCurrent(null);
+    applySnapshot({ text: '', settings: getSnapshot().settings });
+    msg('已開新的一份，貼上文章後按「儲存檔案」。');
+  };
 
   // ---------- 登入 ----------
   function setWho(user) {
@@ -224,7 +278,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     auth.getRedirectResult().catch(e => msg('登入失敗：' + (e.message || e), true));
     auth.onAuthStateChanged(user => {
       store = user ? cloudStore(db, user.uid) : local;
-      currentId = null;
+      setCurrent(null);
       setWho(user);
       refresh();
     });
@@ -232,6 +286,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
   }
 
   setWho(null);
+  setCurrent(null);
   refresh();
   startFirebase().then(ok => { if (!ok) setWho(null); });
 }

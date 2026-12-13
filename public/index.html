@@ -16,23 +16,6 @@
 
 <main class="wrap">
   <aside class="panel no-print">
-    <section class="saves">
-      <h2>💾 我的存檔</h2>
-      <div class="row who-row">
-        <span id="who" class="hint"></span>
-        <button id="login" class="btn" type="button" hidden>用 Google 登入</button>
-        <button id="logout" class="btn ghost" type="button" hidden>登出</button>
-      </div>
-      <input id="saveName" type="text" placeholder="存檔名稱（可留空，會用標題或文章開頭）">
-      <div class="save-btns">
-        <button id="saveBtn" class="btn primary-s" type="button">💾 儲存</button>
-        <button id="openBtn" class="btn" type="button">📂 開啟舊檔</button>
-        <button id="saveAsBtn" class="btn ghost" type="button">另存新檔</button>
-        <button id="newDoc" class="btn ghost" type="button">新的一份</button>
-      </div>
-      <div id="saveMsg" class="hint"></div>
-    </section>
-
     <section>
       <h2 class="big">1. 內容 <small>貼上文章或上傳檔案</small></h2>
       <textarea id="text" class="content-box" rows="14" placeholder="① 在這裡貼上要練習的文章&#10;&#10;② 或按下面「上傳檔案」選 txt / Word(docx) / PDF"></textarea>
@@ -113,6 +96,22 @@
       <label class="check"><input id="pageNumber" type="checkbox" checked> 顯示頁碼</label>
     </section>
 
+    <section class="saves">
+      <h2>5. 存檔</h2>
+      <div class="row who-row">
+        <span id="who" class="hint"></span>
+        <button id="login" class="btn" type="button" hidden>用 Google 登入</button>
+        <button id="logout" class="btn ghost" type="button" hidden>登出</button>
+      </div>
+      <div id="curName" class="hint"></div>
+      <div class="save-btns">
+        <button id="saveBtn" class="btn primary-s" type="button">💾 儲存檔案</button>
+        <button id="openBtn" class="btn" type="button">📂 開啟舊檔</button>
+      </div>
+      <button id="newDoc" class="btn ghost" type="button" style="width:100%">📄 開新的一份</button>
+      <div id="saveMsg" class="hint"></div>
+    </section>
+
     <div class="actions">
       <button id="pdf" class="btn primary" type="button">⬇ 下載 PDF（建議用這個列印）</button>
       <button id="print" class="btn" type="button" style="width:100%;margin-top:8px">🖨 直接列印</button>
@@ -125,6 +124,25 @@
 
   <section id="pages" class="pages"></section>
 </main>
+
+<div id="savePage" class="open-page no-print" hidden>
+  <div class="open-head">
+    <button id="saveBack" class="btn ghost" type="button">← 返回</button>
+    <h2>💾 儲存檔案</h2>
+    <span id="saveWhere" class="hint"></span>
+  </div>
+  <div class="open-body">
+    <label class="save-label" for="saveName">檔案名稱</label>
+    <input id="saveName" type="text" maxlength="100" placeholder="例如：靜夜思 直書 米字格">
+    <div id="saveInfo" class="hint"></div>
+    <div class="save-page-btns">
+      <button id="saveOverwrite" class="btn primary-s" type="button">💾 儲存（覆蓋目前這份）</button>
+      <button id="saveNew" class="btn primary-s" type="button">💾 存成新檔</button>
+      <button id="saveCancel" class="btn ghost" type="button">取消</button>
+    </div>
+    <div id="savePageMsg" class="hint"></div>
+  </div>
+</div>
 
 <div id="openPage" class="open-page no-print" hidden>
   <div class="open-head">
