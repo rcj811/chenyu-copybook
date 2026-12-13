@@ -67,33 +67,61 @@ export function initSaves({ getSnapshot, applySnapshot }) {
   let currentId = null;      // 目前開著的存檔
   let auth = null, db = null;
 
-  const msg = (t, warn) => { $('saveMsg').textContent = t; $('saveMsg').classList.toggle('warn', !!warn); };
+  const msg = (t, warn) => {
+    for (const id of ['saveMsg', 'openMsg']) { $(id).textContent = t; $(id).classList.toggle('warn', !!warn); }
+  };
 
+  let cache = [];
   async function refresh() {
+    try { cache = await store.list(); }
+    catch (e) { cache = []; $('openCount').textContent = '讀取存檔清單失敗：' + (e.message || e); }
+    renderList();
+    const n = local.readAll().length;
+    const up = $('uploadLocal');
+    up.hidden = !(store.kind === 'cloud' && n > 0);
+    up.textContent = `⬆ 把這台裝置的 ${n} 個存檔搬到雲端`;
+    $('openWhere').textContent = store.kind === 'cloud' ? '雲端存檔（任何裝置登入都看得到）' : '這台裝置的存檔';
+  }
+
+  function renderList() {
     const ul = $('saveList');
-    let items = [];
-    try { items = await store.list(); }
-    catch (e) { msg('讀取存檔清單失敗：' + (e.message || e), true); }
+    const q = $('openSearch').value.trim().toLowerCase();
+    const items = q ? cache.filter(it => (it.name || '').toLowerCase().includes(q)) : cache;
+    $('openCount').textContent = cache.length
+      ? (q ? `找到 ${items.length} 個（共 ${cache.length} 個存檔）` : `共 ${cache.length} 個存檔，最新的在最上面`)
+      : '';
     ul.innerHTML = '';
-    if (!items.length) {
-      ul.innerHTML = '<li class="empty">還沒有存檔</li>';
-    }
+    if (!items.length) ul.innerHTML = `<li class="empty">${cache.length ? '找不到符合的存檔' : '還沒有存檔'}</li>`;
     for (const it of items) {
       const li = document.createElement('li');
       if (it.id === currentId) li.classList.add('cur');
-      li.innerHTML = `<div class="info"><b></b><small>${fmtTime(it.updatedAt)}・${it.chars ?? 0} 字</small></div>
+      li.innerHTML = `<div class="info"><b></b><small>${fmtTime(it.updatedAt)}・${it.chars ?? 0} 字${it.id === currentId ? '・目前開著' : ''}</small></div>
         <button type="button" class="open">開啟</button><button type="button" class="del" title="刪除">✕</button>`;
       li.querySelector('b').textContent = it.name || '（未命名）';
       li.querySelector('.open').onclick = () => openSave(it.id);
       li.querySelector('.del').onclick = () => removeSave(it);
       ul.appendChild(li);
     }
-    // 登入後如果這台裝置還有本機存檔，提供搬到雲端
-    const n = local.readAll().length;
-    const up = $('uploadLocal');
-    up.hidden = !(store.kind === 'cloud' && n > 0);
-    up.textContent = `把這台裝置的 ${n} 個存檔搬到雲端`;
   }
+
+  // ---------- 開啟舊檔頁面 ----------
+  function showOpenPage() {
+    $('openPage').hidden = false;
+    $('openSearch').value = ''; $('openMsg').textContent = '';
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ openPage: 1 }, ''); } catch (e) {}
+    refresh();
+  }
+  function hideOpenPage(fromHistory) {
+    if ($('openPage').hidden) return;
+    $('openPage').hidden = true;
+    document.body.style.overflow = '';
+    if (!fromHistory && history.state && history.state.openPage) history.back();
+  }
+  $('openBtn').onclick = showOpenPage;
+  $('openBack').onclick = () => hideOpenPage(false);
+  $('openSearch').oninput = renderList;
+  window.addEventListener('popstate', () => hideOpenPage(true)); // 手機的「返回」鍵也能關掉
 
   async function doSave(asNew) {
     const snap = getSnapshot();
@@ -120,6 +148,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
       $('saveName').value = rec.name || '';
       applySnapshot({ text: rec.text || '', settings: rec.settings || {} });
       msg(`已開啟「${rec.name}」，文章和設定都還原了。`);
+      hideOpenPage(false);
       refresh();
     } catch (e) { msg('開啟失敗：' + (e.message || e), true); }
   }
