@@ -56,6 +56,21 @@ function cloudStore(db, uid) {
   };
 }
 
+// 把常見錯誤翻成看得懂的中文
+export function errText(e) {
+  const code = (e && e.code) || '';
+  const map = {
+    'permission-denied': '雲端沒有權限（Firestore 的「規則」可能還沒發布）',
+    'unavailable': '連不上雲端，請檢查網路後再試',
+    'auth/network-request-failed': '網路連線失敗，請檢查網路後再試',
+    'auth/unauthorized-domain': '這個網址還沒被允許登入（Firebase → Authentication → 設定 → 已授權網域）',
+    'auth/operation-not-allowed': 'Google 登入還沒在 Firebase 啟用',
+    'auth/web-storage-unsupported': '瀏覽器擋住了登入資料（請關閉「無痕瀏覽」或允許 Cookie）',
+  };
+  const key = Object.keys(map).find(k => code === k || code.endsWith('/' + k));
+  return (key ? map[key] : (e && e.message) || String(e)) + (code ? `〔${code}〕` : '');
+}
+
 function fmtTime(ms) {
   const d = new Date(ms);
   const p = (n) => String(n).padStart(2, '0');
@@ -74,7 +89,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
   let cache = [];
   async function refresh() {
     try { cache = await store.list(); }
-    catch (e) { cache = []; $('openCount').textContent = '讀取存檔清單失敗：' + (e.message || e); }
+    catch (e) { cache = []; $('openCount').textContent = '讀取存檔清單失敗：' + errText(e); }
     renderList();
     const n = local.readAll().length;
     const up = $('uploadLocal');
@@ -181,7 +196,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
       hideSavePage(false);
       refresh();
     } catch (e) {
-      pageMsg('儲存失敗：' + (e.message || e) + (store.kind === 'local' ? '（瀏覽器空間可能不夠，建議登入存雲端）' : ''), true);
+      pageMsg('儲存失敗：' + errText(e) + (store.kind === 'local' ? '（瀏覽器空間可能不夠，建議登入存雲端）' : ''), true);
     }
   }
 
@@ -195,7 +210,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
       msg(`已開啟「${rec.name}」，文章和設定都還原了。`);
       hideOpenPage(false);
       refresh();
-    } catch (e) { msg('開啟失敗：' + (e.message || e), true); }
+    } catch (e) { msg('開啟失敗：' + errText(e), true); }
   }
 
   async function removeSave(it) {
@@ -205,7 +220,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
       if (currentId === it.id) setCurrent(null);
       msg(`已刪除「${it.name}」。`);
       refresh();
-    } catch (e) { msg('刪除失敗：' + (e.message || e), true); }
+    } catch (e) { msg('刪除失敗：' + errText(e), true); }
   }
 
   async function uploadLocal() {
@@ -249,14 +264,25 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     }
   }
 
+  // Safari（含 iPhone/iPad 上所有瀏覽器）會擋跨網站的登入資料，改用整頁跳轉登入
+  const isSafari = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+    (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Edg|Android/.test(navigator.userAgent));
+
   $('login').onclick = async () => {
     const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    if (isSafari) {
+      msg('正在前往 Google 登入…');
+      try { await auth.signInWithRedirect(provider); } catch (e) { msg('登入失敗：' + errText(e), true); }
+      return;
+    }
     try { await auth.signInWithPopup(provider); }
     catch (e) {
       if (/popup|operation-not-supported|web-storage/.test(e.code || '')) {
-        try { await auth.signInWithRedirect(provider); } catch (e2) { msg('登入失敗：' + (e2.message || e2), true); }
+        try { await auth.signInWithRedirect(provider); } catch (e2) { msg('登入失敗：' + errText(e2), true); }
       } else if (e.code !== 'auth/cancelled-popup-request' && e.code !== 'auth/popup-closed-by-user') {
-        msg('登入失敗：' + (e.message || e), true);
+        msg('登入失敗：' + errText(e), true);
       }
     }
   };
@@ -272,10 +298,13 @@ export function initSaves({ getSnapshot, applySnapshot }) {
       cfg = await r.json();
     } catch (e) { return false; }
     if (!cfg || !cfg.apiKey) return false;
+    // 登入改在本網站網址處理（Safari 才不會擋），需要在 Google Cloud 加入
+    // https://<網站>/__/auth/handler 為已授權的重新導向 URI
+    if (isSafari && /\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) cfg.authDomain = location.hostname;
     firebase.initializeApp(cfg);
     auth = firebase.auth();
     db = firebase.firestore();
-    auth.getRedirectResult().catch(e => msg('登入失敗：' + (e.message || e), true));
+    auth.getRedirectResult().catch(e => msg('登入失敗：' + errText(e), true));
     auth.onAuthStateChanged(user => {
       store = user ? cloudStore(db, user.uid) : local;
       setCurrent(null);
