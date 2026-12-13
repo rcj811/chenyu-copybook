@@ -82,9 +82,10 @@ textarea, input[type=text] {
   .no-print { display: none !important; }
   .wrap { display: block; padding: 0; }
   .pages { display: block; }
+  /* 就算印表機強制留邊界，也把整頁縮進一張紙裡 */
   .page {
-    width: 210mm; height: 297mm; max-width: none; aspect-ratio: auto;
-    box-shadow: none; page-break-after: always; break-after: page; overflow: hidden;
+    width: auto; height: 99vh; max-height: 296mm; max-width: 100%; aspect-ratio: 210 / 297;
+    margin: 0 auto; box-shadow: none; page-break-after: always; break-after: page; overflow: hidden;
   }
   .page:last-child { page-break-after: auto; break-after: auto; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -1,4 +1,5 @@
 import { A4, layout, cellPos, verticalGlyph, isPunct } from './layout.js';
+import { downloadPdf } from './pdf.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'chenyu-copybook-v1';
@@ -62,6 +63,20 @@ $('clear').addEventListener('click', () => { state.text = ''; $('text').value = 
 $('print').addEventListener('click', async () => {
   try { await document.fonts.ready; } catch (e) {}
   window.print();
+});
+
+$('pdf').addEventListener('click', async () => {
+  const btn = $('pdf'), label = btn.textContent;
+  btn.disabled = true;
+  try {
+    const svgs = [...document.querySelectorAll('#pages svg')];
+    const name = (state.title.trim() || '辰宇落雁字帖').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
+    await downloadPdf(svgs, name, (i, n) => { btn.textContent = `產生中… ${i} / ${n} 頁`; });
+  } catch (e) {
+    alert('PDF 產生失敗：' + (e && e.message || e));
+  } finally {
+    btn.disabled = false; btn.textContent = label;
+  }
 });
 
 // ---------- 讀檔 ----------
