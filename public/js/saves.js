@@ -206,8 +206,8 @@ export function initSaves({ getSnapshot, applySnapshot }) {
       const rec = await store.get(id);
       if (!rec) { msg('找不到這個存檔', true); return refresh(); }
       setCurrent(id, rec.name || '（未命名）');
-      applySnapshot({ text: rec.text || '', settings: rec.settings || {} });
-      msg(`已開啟「${rec.name}」，文章和設定都還原了。`);
+      const warn = applySnapshot({ text: rec.text || '', settings: rec.settings || {} });
+      msg(warn || `已開啟「${rec.name}」，文章、字型和設定都還原了。`, !!warn);
       hideOpenPage(false);
       refresh();
     } catch (e) { msg('開啟失敗：' + errText(e), true); }

@@ -3,7 +3,7 @@
 
 const DPI = 250;
 const PX_PER_MM = DPI / 25.4;
-const FONT_STACK = '"ChenYu", "BiauKai", "DFKai-SB", "KaiTi", "Noto Serif TC", serif';
+let FONT_STACK = '"ChenYu", "BiauKai", "DFKai-SB", "KaiTi", "Noto Serif TC", serif';
 
 function num(el, name, def = 0) {
   const v = el.getAttribute(name);
@@ -56,7 +56,8 @@ function drawSVG(ctx, svg) {
   }
 }
 
-export async function downloadPdf(svgs, fileName, onProgress) {
+export async function downloadPdf(svgs, fileName, family, onProgress) {
+  FONT_STACK = `"${family}", "ChenYu", "BiauKai", "DFKai-SB", "KaiTi", "Noto Serif TC", serif`;
   await document.fonts.ready;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });

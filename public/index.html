@@ -34,6 +34,18 @@
     <section>
       <h2>2. 版面</h2>
       <div class="field">
+        <span>字型</span>
+        <select id="font"></select>
+        <div id="fontInfo" class="font-info"></div>
+        <div class="row">
+          <label class="btn file">＋ 上傳自己的字型
+            <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,.ttc,font/ttf,font/otf,font/woff,font/woff2">
+          </label>
+          <button id="fontDel" class="btn ghost" type="button" hidden>刪除這個字型</button>
+        </div>
+        <div id="fontMsg" class="hint">可上傳 .ttf / .otf / .woff / .woff2，只會存在這台裝置。</div>
+      </div>
+      <div class="field">
         <span>書寫方向</span>
         <div class="seg" data-name="direction">
           <button type="button" data-v="horizontal">橫書</button>
@@ -119,7 +131,7 @@
       <div id="missing" class="hint warn"></div>
       <p class="hint small">下載的 PDF 一頁剛好一張 A4，不會出現網址和日期，打開後直接列印即可。</p>
     </div>
-    <p class="credit">字型：<a href="https://github.com/Chenyu-otf/chenyuluoyan_thin" target="_blank" rel="noopener">辰宇落雁體 2.0</a>（劉韋辰、王立宇，SIL OFL 1.1 授權）</p>
+    <p class="credit">內建字型皆為 SIL OFL 1.1 開源授權：<a href="https://github.com/Chenyu-otf/chenyuluoyan_thin" target="_blank" rel="noopener">辰宇落雁體</a>、<a href="https://github.com/lxgw/LxgwWenkaiTC" target="_blank" rel="noopener">霞鶩文楷 TC</a>、<a href="https://github.com/ButTaiwan/iansui" target="_blank" rel="noopener">芫荽</a>、<a href="https://github.com/fontworks-fonts/Klee" target="_blank" rel="noopener">Klee One</a></p>
   </aside>
 
   <section id="pages" class="pages"></section>

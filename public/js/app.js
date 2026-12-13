@@ -1,22 +1,23 @@
 import { A4, layout, cellPos, verticalGlyph, isPunct } from './layout.js';
 import { downloadPdf, isIOS } from './pdf.js';
 import { initSaves } from './saves.js';
+import { BUILTIN, builtin, ensureFont, fontChars, analyzeFont, describeCodes, userFontsDB, registerUserFont } from './fonts.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'chenyu-copybook-v1';
 
 const DEFAULTS = {
-  text: '春眠不覺曉，處處聞啼鳥。\n夜來風雨聲，花落知多少。',
+  text: '',
+  font: 'chenyu', fontName: '辰宇落雁體',
   title: '', direction: 'horizontal', grid: 'tian', cell: 16, color: '#d9534f',
   ink: 'trace', shade: 30, blankLines: '0', traceBlank: false,
   mergeLines: false, indent: true, removePunct: false, header: true, pageNumber: true,
 };
 
 let state = { ...DEFAULTS };
-try { Object.assign(state, JSON.parse(localStorage.getItem(STORE_KEY) || '{}')); } catch (e) { /* 無痕模式等情況忽略 */ }
+// 每次打開網頁都是全新的（不還原上次內容）；要保留請用「儲存檔案」
 
-let fontChars = null; // 字型收錄的字（用來提醒缺字）
-fetch('fonts/chars.txt').then(r => r.text()).then(t => { fontChars = new Set([...t]); render(); }).catch(() => {});
+let curChars = null; // 目前字型收錄的字（用來提醒缺字）
 
 // ---------- 介面 ----------
 const checks = ['mergeLines', 'indent', 'removePunct', 'header', 'pageNumber', 'traceBlank'];
@@ -37,9 +38,7 @@ function syncUI() {
   linesBtn.textContent = state.direction === 'vertical' ? '直線' : '橫線';
 }
 
-function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* 空間不夠就不存 */ }
-}
+function save() { /* 不再自動記住，改用存檔功能 */ }
 
 let timer = 0;
 function update(immediate) {
@@ -69,7 +68,9 @@ $('pdf').addEventListener('click', async () => {
     const svgs = [...document.querySelectorAll('#pages svg')];
     const name = (state.title.trim() || '辰宇落雁字帖').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-    pdfUrl = await downloadPdf(svgs, name, (i, n) => { btn.textContent = `產生中… ${i} / ${n} 頁`; });
+    btn.textContent = '字型準備中…';
+    await ensureFont(currentFont(), state.text + state.title);
+    pdfUrl = await downloadPdf(svgs, name, currentFont().family, (i, n) => { btn.textContent = `產生中… ${i} / ${n} 頁`; });
     link.href = pdfUrl; link.download = name;
     if (isIOS) {
       // Safari 要使用者自己點，才會打開 PDF
@@ -254,23 +255,120 @@ function render() {
 
   const perPage = g.perLine + ' 字 × ' + g.linesPerPage + (g.vertical ? ' 欄' : ' 行');
   $('summary').textContent = `共 ${charCount} 字，${pages.length} 頁（每頁 ${perPage}）`;
-  if (fontChars) {
-    const miss = [...new Set([...state.text].filter(c => c.charCodeAt(0) > 0x7f && !/\s/.test(c) && !fontChars.has(c) && !isPunct(c)))];
+  $('pages').style.setProperty('--cbfont', `"${currentFont().family}"`);
+  if (curChars) {
+    const miss = [...new Set([...state.text].filter(c => c.charCodeAt(0) > 0x7f && !/\s/.test(c) && !curChars.has(c) && !isPunct(c)))];
     $('missing').textContent = miss.length
-      ? `⚠ 有 ${miss.length} 個字辰宇落雁體沒有收錄，會用標楷體等字型代替：${miss.slice(0, 30).join('')}${miss.length > 30 ? '…' : ''}`
+      ? `⚠ 有 ${miss.length} 個字「${currentFont().name}」沒有收錄，會用其他字型代替：${miss.slice(0, 30).join('')}${miss.length > 30 ? '…' : ''}`
       : '';
   }
 }
 
 // 字型載入
+// ---------- 字型 ----------
 const fontStatus = $('fontStatus');
-document.fonts.load('16px ChenYu', '永').then((fs) => {
-  if (fs && fs.length) { fontStatus.textContent = '字型已就緒'; fontStatus.classList.add('ok'); }
-  else { fontStatus.textContent = '字型載入失敗，請重新整理'; fontStatus.classList.add('err'); }
-}).catch(() => { fontStatus.textContent = '字型載入失敗，請重新整理'; fontStatus.classList.add('err'); });
+let userFonts = [];
+function currentFont() {
+  return builtin(state.font) || userFonts.find(f => f.id === state.font) || builtin('chenyu');
+}
+function setStatus(t, cls) { fontStatus.textContent = t; fontStatus.className = 'status ' + (cls || ''); }
+
+function fillFontSelect() {
+  const sel = $('font');
+  sel.innerHTML = '';
+  const g1 = document.createElement('optgroup'); g1.label = '內建字型';
+  for (const f of BUILTIN) g1.appendChild(new Option(f.name, f.id));
+  sel.appendChild(g1);
+  if (userFonts.length) {
+    const g2 = document.createElement('optgroup'); g2.label = '我上傳的字型（這台裝置）';
+    for (const f of userFonts) g2.appendChild(new Option(f.name, f.id));
+    sel.appendChild(g2);
+  }
+  sel.value = currentFont().id;
+}
+
+function showFontInfo() {
+  const f = currentFont();
+  const sup = f.support || (f.codes ? describeCodes(new Set(f.codes)) : null);
+  const rows = sup
+    ? Object.entries(sup).map(([k, v]) => `<tr><th>${k}</th><td class="${/沒有|缺/.test(v) ? 'no' : /部分/.test(v) ? 'part' : 'yes'}">${v}</td></tr>`).join('')
+    : '<tr><td>WOFF2 格式無法分析有哪些字，請直接預覽看看。</td></tr>';
+  $('fontInfo').innerHTML = `
+    <div class="font-sample" style="font-family:'${f.family}', serif">永字八法 春眠不覺曉 あいう ABC 123</div>
+    ${f.style ? `<p>${f.style}</p>` : `<p>你上傳的字型（${(f.size / 1048576).toFixed(1)} MB），只存在這台裝置的瀏覽器。</p>`}
+    <table>${rows}</table>
+    ${f.credit ? `<p class="small">作者：${f.credit}｜SIL OFL 1.1 開源授權</p>` : ''}`;
+  $('fontDel').hidden = !!builtin(f.id);
+}
+
+let fontSeq = 0;
+async function useFont(id, quiet) {
+  state.font = id;
+  const f = currentFont();
+  state.font = f.id; state.fontName = f.name;
+  $('font').value = f.id;
+  showFontInfo();
+  const seq = ++fontSeq;
+  setStatus(`「${f.name}」載入中…`);
+  try {
+    if (!builtin(f.id)) await registerUserFont(f);
+    await ensureFont(f, state.text);
+    curChars = f.codes ? new Set([...f.codes].map(c => String.fromCodePoint(c))) : await fontChars(f);
+    if (seq === fontSeq) setStatus(`字型：${f.name}`, 'ok');
+  } catch (e) {
+    if (seq === fontSeq) setStatus(`「${f.name}」載入失敗`, 'err');
+  }
+  if (!quiet) update(true); else render();
+}
+
+$('font').addEventListener('change', e => useFont(e.target.value));
+
+$('fontFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const msg = $('fontMsg');
+  if (!/\.(ttf|otf|woff2?|ttc)$/i.test(file.name)) { msg.textContent = '請選擇 .ttf、.otf、.woff 或 .woff2 字型檔'; return; }
+  msg.textContent = `讀取「${file.name}」中…`;
+  try {
+    const data = await file.arrayBuffer();
+    const info = await analyzeFont(data);
+    const id = 'u' + Date.now().toString(36);
+    const rec = {
+      id, family: 'UserFont-' + id,
+      name: (info.name || file.name.replace(/\.[^.]+$/, '')).slice(0, 40),
+      data, size: data.byteLength, codes: info.codes ? [...info.codes] : null,
+    };
+    await registerUserFont(rec); // 先確認瀏覽器能用這個字型
+    try { await userFontsDB.put(rec); msg.textContent = `已加入「${rec.name}」，下次打開網頁還在（限這台裝置）。`; }
+    catch (err) { msg.textContent = `已加入「${rec.name}」，但這台裝置無法記住（可能是無痕模式），關掉網頁就會消失。`; }
+    userFonts.push(rec);
+    fillFontSelect();
+    useFont(id);
+  } catch (err) {
+    msg.textContent = '這個字型檔無法使用：' + (err && err.message || err);
+  }
+});
+
+$('fontDel').addEventListener('click', async () => {
+  const f = currentFont();
+  if (builtin(f.id)) return;
+  if (!confirm(`要從這台裝置刪除字型「${f.name}」嗎？`)) return;
+  try { await userFontsDB.remove(f.id); } catch (e) {}
+  userFonts = userFonts.filter(x => x.id !== f.id);
+  fillFontSelect();
+  $('fontMsg').textContent = `已刪除「${f.name}」。`;
+  useFont('chenyu');
+});
+
+async function initFonts() {
+  try { userFonts = (await userFontsDB.all()) || []; } catch (e) { userFonts = []; }
+  fillFontSelect();
+  await useFont(state.font, true);
+}
 
 syncUI();
 render();
+initFonts();
 
 initSaves({
   getSnapshot() {
@@ -283,5 +381,17 @@ initSaves({
     state = { ...DEFAULTS, ...clean, text };
     $('fileMsg').textContent = '';
     syncUI(); update(true);
+    // 存檔用的字型這台裝置沒有 → 改用辰宇落雁體並提醒
+    // 同名的上傳字型（例如重新上傳過）也算
+    if (!builtin(state.font) && !userFonts.find(f => f.id === state.font)) {
+      const same = userFonts.find(f => f.name === clean.fontName);
+      if (same) state.font = same.id;
+    }
+    if (!builtin(state.font) && !userFonts.find(f => f.id === state.font)) {
+      const lost = clean.fontName || '上傳的字型';
+      useFont('chenyu');
+      return `這份存檔用的字型「${lost}」不在這台裝置，已先改用辰宇落雁體；請在「字型」重新上傳該字型後再選它。`;
+    }
+    useFont(state.font, true);
   },
 });
