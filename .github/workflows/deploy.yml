@@ -32,6 +32,12 @@ jobs:
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
           npx --yes firebase-tools@13 deploy --only hosting --project "$PROJECT" --non-interactive
           echo "網址：https://$PROJECT.web.app"
+          if npx --yes firebase-tools@13 deploy --only firestore:rules --project "$PROJECT" --non-interactive; then
+            echo "### 雲端存檔規則已更新" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::雲端存檔規則沒有部署成功：請確認 Firebase 已建立 Firestore 資料庫"
+            echo "### ⚠ 尚未建立 Firestore 資料庫，雲端存檔暫時不能用" >> "$GITHUB_STEP_SUMMARY"
+          fi
           echo "### 已部署：https://$PROJECT.web.app" >> "$GITHUB_STEP_SUMMARY"
       - name: 尚未設定部署金鑰
         env:

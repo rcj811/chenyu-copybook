@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 @font-face {
   font-family: "ChenYu";
   src: url("../fonts/ChenYuluoyan.woff2") format("woff2");
@@ -59,6 +60,19 @@ textarea, input[type=text] {
 .hint { font-size: 13px; color: var(--muted); margin: 6px 0; }
 .hint.warn { color: #a5541f; }
 .hint.small { font-size: 12px; }
+.who-row { align-items: center; justify-content: space-between; }
+.who-row .hint { margin: 0; flex: 1; min-width: 140px; }
+.save-list { list-style: none; padding: 0; margin: 8px 0 0; max-height: 260px; overflow: auto; }
+.save-list li { display: flex; align-items: center; gap: 6px; padding: 7px 6px; border-bottom: 1px solid var(--line); }
+.save-list li.cur { background: #fbefe9; border-radius: 6px; }
+.save-list li.empty { color: var(--muted); font-size: 13px; }
+.save-list .info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.save-list .info b { font-weight: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.save-list .info small { color: var(--muted); font-size: 12px; }
+.save-list button { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 9px; font: inherit; font-size: 13px; cursor: pointer; }
+.save-list .open { color: var(--accent); border-color: var(--accent); }
+.save-list .del { color: #999; }
+#uploadLocal { width: 100%; margin-top: 6px; }
 .credit { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
 .credit a { color: var(--muted); }
 

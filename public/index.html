@@ -16,6 +16,24 @@
 
 <main class="wrap">
   <aside class="panel no-print">
+    <section class="saves">
+      <h2>💾 我的存檔</h2>
+      <div class="row who-row">
+        <span id="who" class="hint"></span>
+        <button id="login" class="btn" type="button" hidden>用 Google 登入</button>
+        <button id="logout" class="btn ghost" type="button" hidden>登出</button>
+      </div>
+      <input id="saveName" type="text" placeholder="存檔名稱（可留空，會用標題或文章開頭）">
+      <div class="row">
+        <button id="saveBtn" class="btn" type="button">儲存</button>
+        <button id="saveAsBtn" class="btn ghost" type="button">另存新檔</button>
+        <button id="newDoc" class="btn ghost" type="button">新的一份</button>
+      </div>
+      <div id="saveMsg" class="hint"></div>
+      <button id="uploadLocal" class="btn ghost" type="button" hidden></button>
+      <ul id="saveList" class="save-list"></ul>
+    </section>
+
     <section>
       <h2>1. 內容</h2>
       <textarea id="text" rows="8" placeholder="在這裡貼上文章，或按下面按鈕上傳檔案"></textarea>
@@ -112,6 +130,9 @@
 <script src="vendor/mammoth.browser.min.js" defer></script>
 <script src="vendor/pdf.min.js" defer></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
+<script src="vendor/firebase-app-compat.js" defer></script>
+<script src="vendor/firebase-auth-compat.js" defer></script>
+<script src="vendor/firebase-firestore-compat.js" defer></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

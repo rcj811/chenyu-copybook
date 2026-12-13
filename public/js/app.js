@@ -1,5 +1,6 @@
 import { A4, layout, cellPos, verticalGlyph, isPunct } from './layout.js';
 import { downloadPdf } from './pdf.js';
+import { initSaves } from './saves.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'chenyu-copybook-v1';
@@ -262,3 +263,17 @@ document.fonts.load('16px ChenYu', '永').then((fs) => {
 
 syncUI();
 render();
+
+initSaves({
+  getSnapshot() {
+    const { text, ...settings } = state;
+    return { text, settings: JSON.parse(JSON.stringify(settings)) };
+  },
+  applySnapshot({ text, settings }) {
+    const clean = {};
+    for (const k of Object.keys(DEFAULTS)) if (k !== 'text' && k in settings) clean[k] = settings[k];
+    state = { ...DEFAULTS, ...clean, text };
+    $('fileMsg').textContent = '';
+    syncUI(); update(true);
+  },
+});
