@@ -61,8 +61,13 @@ document.querySelectorAll('.seg').forEach(seg => {
   });
 });
 $('clear').addEventListener('click', () => { state.text = ''; $('text').value = ''; $('fileMsg').textContent = ''; update(true); $('text').focus(); });
-$('print').addEventListener('click', async () => {
-  try { await document.fonts.ready; } catch (e) {}
+// 注意：Safari 規定 window.print() 必須在「手指點下去」的當下直接呼叫，
+// 中間不能先 await 等別的東西，不然會被當成不是使用者操作而沒有反應。
+$('print').addEventListener('click', () => {
+  if (document.fonts && document.fonts.status !== 'loaded') {
+    alert('字型還在下載中，請等左上角顯示「字型已就緒」再按一次。');
+    return;
+  }
   window.print();
 });
 
