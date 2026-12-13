@@ -1,0 +1,6 @@
+{
+  "name": "chenyu-copybook",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node test/layout.test.mjs" }
+}

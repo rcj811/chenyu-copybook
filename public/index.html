@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>辰宇落雁體字帖產生器</title>
+<meta name="description" content="貼上文字或上傳文章，產生可列印的辰宇落雁體描紅字帖（田字格、米字格、方格、橫線；直書、橫書）。">
+<link rel="preload" href="fonts/ChenYuluoyan.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar no-print">
+  <h1>辰宇落雁體 字帖產生器</h1>
+  <span id="fontStatus" class="status">字型載入中…</span>
+</header>
+
+<main class="wrap">
+  <aside class="panel no-print">
+    <section>
+      <h2>1. 內容</h2>
+      <textarea id="text" rows="8" placeholder="在這裡貼上文章，或按下面按鈕上傳檔案"></textarea>
+      <div class="row">
+        <label class="btn file">上傳檔案（txt / docx / pdf）
+          <input id="file" type="file" accept=".txt,.text,.md,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+        </label>
+        <button id="clear" class="btn ghost" type="button">清空</button>
+      </div>
+      <div id="fileMsg" class="hint"></div>
+      <label class="check"><input id="mergeLines" type="checkbox"> 合併斷行（PDF 文章每行都斷開時勾選）</label>
+      <label class="check"><input id="indent" type="checkbox" checked> 段落開頭空兩格</label>
+      <label class="check"><input id="removePunct" type="checkbox"> 移除標點符號</label>
+    </section>
+
+    <section>
+      <h2>2. 版面</h2>
+      <div class="field">
+        <span>書寫方向</span>
+        <div class="seg" data-name="direction">
+          <button type="button" data-v="horizontal">橫書</button>
+          <button type="button" data-v="vertical">直書</button>
+        </div>
+      </div>
+      <div class="field">
+        <span>格子</span>
+        <div class="seg" data-name="grid">
+          <button type="button" data-v="tian">田字格</button>
+          <button type="button" data-v="mi">米字格</button>
+          <button type="button" data-v="square">方格</button>
+          <button type="button" data-v="lines">橫線</button>
+        </div>
+      </div>
+      <div class="field">
+        <span>格子大小 <b id="cellVal"></b></span>
+        <input id="cell" type="range" min="10" max="30" step="1">
+      </div>
+      <div class="field">
+        <span>格線顏色</span>
+        <div class="seg" data-name="color">
+          <button type="button" data-v="#d9534f">紅</button>
+          <button type="button" data-v="#3a9d5d">綠</button>
+          <button type="button" data-v="#8a8f98">灰</button>
+          <button type="button" data-v="#333333">黑</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. 練習方式</h2>
+      <div class="field">
+        <span>字的樣式</span>
+        <div class="seg" data-name="ink">
+          <button type="button" data-v="trace">淺色描紅</button>
+          <button type="button" data-v="model">黑色範字</button>
+          <button type="button" data-v="none">只印格子</button>
+        </div>
+      </div>
+      <div class="field">
+        <span>描紅深淺 <b id="shadeVal"></b></span>
+        <input id="shade" type="range" min="10" max="70" step="5">
+      </div>
+      <div class="field">
+        <span>每行字後面空白臨寫行</span>
+        <div class="seg" data-name="blankLines">
+          <button type="button" data-v="0">不空</button>
+          <button type="button" data-v="1">空 1 行</button>
+          <button type="button" data-v="2">空 2 行</button>
+        </div>
+      </div>
+      <label class="check"><input id="traceBlank" type="checkbox"> 臨寫行的第一個字也描紅（提示起筆）</label>
+    </section>
+
+    <section>
+      <h2>4. 頁首頁尾</h2>
+      <input id="title" type="text" placeholder="標題（可留空）">
+      <label class="check"><input id="header" type="checkbox" checked> 顯示標題與「姓名／日期」欄</label>
+      <label class="check"><input id="pageNumber" type="checkbox" checked> 顯示頁碼</label>
+    </section>
+
+    <div class="actions">
+      <button id="print" class="btn primary" type="button">🖨 列印 / 存成 PDF</button>
+      <div id="summary" class="hint"></div>
+      <div id="missing" class="hint warn"></div>
+      <p class="hint small">要存 PDF：按列印後，印表機選「另存為 PDF」。紙張請選 A4、邊界「無」、縮放 100%。</p>
+    </div>
+    <p class="credit">字型：<a href="https://github.com/Chenyu-otf/chenyuluoyan_thin" target="_blank" rel="noopener">辰宇落雁體 2.0</a>（劉韋辰、王立宇，SIL OFL 1.1 授權）</p>
+  </aside>
+
+  <section id="pages" class="pages"></section>
+</main>
+
+<script src="vendor/mammoth.browser.min.js" defer></script>
+<script src="vendor/pdf.min.js" defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
