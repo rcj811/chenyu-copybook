@@ -1,11 +1,12 @@
-# 辰宇落雁體 字帖產生器
+# Honami 字帖產生器
 
-貼上文字，或上傳 txt / docx / pdf 文章，就能產生可以列印的辰宇落雁體字帖。
+貼上文字，或上傳 txt / docx / pdf 文章，就能產生可以列印的字帖（內建辰宇落雁體、霞鶩文楷 TC、芫荽、Klee One 四套開源字型）。
 
 - 格子：田字格、米字格、方格、橫線（直書時是直線）
 - 方向：橫書、直書（直書會自動換成直式標點）
 - 練習方式：淺色描紅、黑色範字、只印格子；每行字後面可以空 1～2 行讓你照著寫
-- A4 列印，或在列印視窗選「另存為 PDF」
+- 下載 A4 PDF 列印（一頁一張，不會有網址日期）
+- 存檔：Google 登入存雲端，未登入存本機；存檔會記住文章、字型與所有設定
 - 所有處理都在瀏覽器裡完成，文章不會上傳到伺服器
 
 ## 部署（Firebase Hosting）
@@ -15,5 +16,13 @@
 
 ## 字型授權
 
-[辰宇落雁體 2.0](https://github.com/Chenyu-otf/chenyuluoyan_thin)（劉韋辰、王立宇）採用 SIL Open Font License 1.1，授權全文在 `public/fonts/OFL.txt`。
-網站用的 `ChenYuluoyan.woff2` 只是把原本的 TTF 轉成網頁格式，字形沒有修改。
+網站只提供下面四套開源字型（皆為 SIL Open Font License 1.1），不開放使用者上傳字型：
+
+- [辰宇落雁體 2.0](https://github.com/Chenyu-otf/chenyuluoyan_thin)（劉韋辰、王立宇）：`public/fonts/ChenYuluoyan.woff2`，只轉成網頁格式，字形未修改
+- [霞鶩文楷 TC](https://github.com/lxgw/LxgwWenkaiTC)（LXGW）：`public/fonts/wenkai/`
+- [芫荽](https://github.com/ButTaiwan/iansui)（ButTaiwan）：`public/fonts/iansui/`
+- [Klee One](https://github.com/fontworks-fonts/Klee)（Fontworks）：`public/fonts/klee/`
+
+後三套使用 Fontsource 的切片檔，各資料夾內附授權全文 `OFL.txt`。
+
+網站圖示是自己繪製的（田字格＋霞鶩文楷「字」）。

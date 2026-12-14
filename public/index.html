@@ -3,14 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>辰宇落雁體字帖產生器</title>
-<meta name="description" content="貼上文字或上傳文章，產生可列印的辰宇落雁體描紅字帖（田字格、米字格、方格、橫線；直書、橫書）。">
+<title>Honami 字帖產生器</title>
+<meta name="description" content="貼上文字或上傳文章，產生可列印的描紅字帖（田字格、米字格、方格、橫線；直書、橫書）。">
 <link rel="preload" href="fonts/ChenYuluoyan.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f2b26">
+<meta name="apple-mobile-web-app-title" content="Honami 字帖">
 </head>
 <body>
 <header class="topbar no-print">
-  <h1>辰宇落雁體 字帖產生器</h1>
+  <h1>Honami 字帖產生器</h1>
   <span id="fontStatus" class="status">字型載入中…</span>
 </header>
 
@@ -37,13 +44,6 @@
         <span>字型</span>
         <select id="font"></select>
         <div id="fontInfo" class="font-info"></div>
-        <div class="row">
-          <label class="btn file">＋ 上傳自己的字型
-            <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,.ttc,font/ttf,font/otf,font/woff,font/woff2">
-          </label>
-          <button id="fontDel" class="btn ghost" type="button" hidden>刪除這個字型</button>
-        </div>
-        <div id="fontMsg" class="hint">可上傳 .ttf / .otf / .woff / .woff2，只會存在這台裝置。</div>
       </div>
       <div class="field">
         <span>書寫方向</span>

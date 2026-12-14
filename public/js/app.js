@@ -1,7 +1,7 @@
 import { A4, layout, cellPos, verticalGlyph, isPunct } from './layout.js';
 import { downloadPdf, isIOS } from './pdf.js';
 import { initSaves } from './saves.js';
-import { BUILTIN, builtin, ensureFont, fontChars, analyzeFont, describeCodes, userFontsDB, registerUserFont } from './fonts.js';
+import { BUILTIN, builtin, ensureFont, fontChars } from './fonts.js';
 
 const $ = (id) => document.getElementById(id);
 const STORE_KEY = 'chenyu-copybook-v1';
@@ -66,7 +66,7 @@ $('pdf').addEventListener('click', async () => {
   btn.disabled = true; link.hidden = true;
   try {
     const svgs = [...document.querySelectorAll('#pages svg')];
-    const name = (state.title.trim() || '辰宇落雁字帖').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
+    const name = (state.title.trim() || 'Honami字帖').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     btn.textContent = '字型準備中…';
     await ensureFont(currentFont(), state.text + state.title);
@@ -267,9 +267,8 @@ function render() {
 // 字型載入
 // ---------- 字型 ----------
 const fontStatus = $('fontStatus');
-let userFonts = [];
 function currentFont() {
-  return builtin(state.font) || userFonts.find(f => f.id === state.font) || builtin('chenyu');
+  return builtin(state.font) || builtin('chenyu');
 }
 function setStatus(t, cls) { fontStatus.textContent = t; fontStatus.className = 'status ' + (cls || ''); }
 
@@ -279,26 +278,20 @@ function fillFontSelect() {
   const g1 = document.createElement('optgroup'); g1.label = '內建字型';
   for (const f of BUILTIN) g1.appendChild(new Option(f.name, f.id));
   sel.appendChild(g1);
-  if (userFonts.length) {
-    const g2 = document.createElement('optgroup'); g2.label = '我上傳的字型（這台裝置）';
-    for (const f of userFonts) g2.appendChild(new Option(f.name, f.id));
-    sel.appendChild(g2);
-  }
   sel.value = currentFont().id;
 }
 
 function showFontInfo() {
   const f = currentFont();
-  const sup = f.support || (f.codes ? describeCodes(new Set(f.codes)) : null);
+  const sup = f.support;
   const rows = sup
     ? Object.entries(sup).map(([k, v]) => `<tr><th>${k}</th><td class="${/沒有|缺/.test(v) ? 'no' : /部分/.test(v) ? 'part' : 'yes'}">${v}</td></tr>`).join('')
-    : '<tr><td>WOFF2 格式無法分析有哪些字，請直接預覽看看。</td></tr>';
+    : '';
   $('fontInfo').innerHTML = `
     <div class="font-sample" style="font-family:'${f.family}', serif">永字八法 春眠不覺曉 あいう ABC 123</div>
-    ${f.style ? `<p>${f.style}</p>` : `<p>你上傳的字型（${(f.size / 1048576).toFixed(1)} MB），只存在這台裝置的瀏覽器。</p>`}
+    <p>${f.style}</p>
     <table>${rows}</table>
     ${f.credit ? `<p class="small">作者：${f.credit}｜SIL OFL 1.1 開源授權</p>` : ''}`;
-  $('fontDel').hidden = !!builtin(f.id);
 }
 
 let fontSeq = 0;
@@ -311,9 +304,8 @@ async function useFont(id, quiet) {
   const seq = ++fontSeq;
   setStatus(`「${f.name}」載入中…`);
   try {
-    if (!builtin(f.id)) await registerUserFont(f);
     await ensureFont(f, state.text);
-    curChars = f.codes ? new Set([...f.codes].map(c => String.fromCodePoint(c))) : await fontChars(f);
+    curChars = await fontChars(f);
     if (seq === fontSeq) setStatus(`字型：${f.name}`, 'ok');
   } catch (e) {
     if (seq === fontSeq) setStatus(`「${f.name}」載入失敗`, 'err');
@@ -323,45 +315,9 @@ async function useFont(id, quiet) {
 
 $('font').addEventListener('change', e => useFont(e.target.value));
 
-$('fontFile').addEventListener('change', async (e) => {
-  const file = e.target.files[0]; e.target.value = '';
-  if (!file) return;
-  const msg = $('fontMsg');
-  if (!/\.(ttf|otf|woff2?|ttc)$/i.test(file.name)) { msg.textContent = '請選擇 .ttf、.otf、.woff 或 .woff2 字型檔'; return; }
-  msg.textContent = `讀取「${file.name}」中…`;
-  try {
-    const data = await file.arrayBuffer();
-    const info = await analyzeFont(data);
-    const id = 'u' + Date.now().toString(36);
-    const rec = {
-      id, family: 'UserFont-' + id,
-      name: (info.name || file.name.replace(/\.[^.]+$/, '')).slice(0, 40),
-      data, size: data.byteLength, codes: info.codes ? [...info.codes] : null,
-    };
-    await registerUserFont(rec); // 先確認瀏覽器能用這個字型
-    try { await userFontsDB.put(rec); msg.textContent = `已加入「${rec.name}」，下次打開網頁還在（限這台裝置）。`; }
-    catch (err) { msg.textContent = `已加入「${rec.name}」，但這台裝置無法記住（可能是無痕模式），關掉網頁就會消失。`; }
-    userFonts.push(rec);
-    fillFontSelect();
-    useFont(id);
-  } catch (err) {
-    msg.textContent = '這個字型檔無法使用：' + (err && err.message || err);
-  }
-});
-
-$('fontDel').addEventListener('click', async () => {
-  const f = currentFont();
-  if (builtin(f.id)) return;
-  if (!confirm(`要從這台裝置刪除字型「${f.name}」嗎？`)) return;
-  try { await userFontsDB.remove(f.id); } catch (e) {}
-  userFonts = userFonts.filter(x => x.id !== f.id);
-  fillFontSelect();
-  $('fontMsg').textContent = `已刪除「${f.name}」。`;
-  useFont('chenyu');
-});
-
 async function initFonts() {
-  try { userFonts = (await userFontsDB.all()) || []; } catch (e) { userFonts = []; }
+  // 已取消「上傳自己的字型」：清掉以前存在這台裝置的上傳字型
+  try { indexedDB.deleteDatabase('chenyu-copybook-fonts'); } catch (e) {}
   fillFontSelect();
   await useFont(state.font, true);
 }
@@ -381,16 +337,10 @@ initSaves({
     state = { ...DEFAULTS, ...clean, text };
     $('fileMsg').textContent = '';
     syncUI(); update(true);
-    // 存檔用的字型這台裝置沒有 → 改用辰宇落雁體並提醒
-    // 同名的上傳字型（例如重新上傳過）也算
-    if (!builtin(state.font) && !userFonts.find(f => f.id === state.font)) {
-      const same = userFonts.find(f => f.name === clean.fontName);
-      if (same) state.font = same.id;
-    }
-    if (!builtin(state.font) && !userFonts.find(f => f.id === state.font)) {
-      const lost = clean.fontName || '上傳的字型';
+    // 存檔用的字型已不提供（例如以前上傳的字型）→ 改用辰宇落雁體並提醒
+    if (!builtin(state.font)) {
       useFont('chenyu');
-      return `這份存檔用的字型「${lost}」不在這台裝置，已先改用辰宇落雁體；請在「字型」重新上傳該字型後再選它。`;
+      return `這份存檔用的字型「${clean.fontName || '上傳的字型'}」已不提供，已改用辰宇落雁體。`;
     }
     useFont(state.font, true);
   },
