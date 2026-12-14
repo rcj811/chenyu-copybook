@@ -1,6 +1,6 @@
 # Honami 字帖產生器
 
-貼上文字，或上傳 txt / docx / pdf 文章，就能產生可以列印的字帖（內建辰宇落雁體、霞鶩文楷 TC、芫荽、Klee One 四套開源字型）。
+貼上文字，或上傳 txt / docx / pdf 文章，就能產生可以列印的字帖（內建辰宇落雁體、霞鶩文楷 TC、cwTeX Q 楷體、Klee One 四套開源字型）。
 
 - 格子：田字格、米字格、方格、橫線（直書時是直線）
 - 方向：橫書、直書（直書會自動換成直式標點）
@@ -16,13 +16,13 @@
 
 ## 字型授權
 
-網站只提供下面四套開源字型（皆為 SIL Open Font License 1.1），不開放使用者上傳字型：
+網站只提供下面四套開源字型，不開放使用者上傳字型：
 
 - [辰宇落雁體 2.0](https://github.com/Chenyu-otf/chenyuluoyan_thin)（劉韋辰、王立宇）：`public/fonts/ChenYuluoyan.woff2`，只轉成網頁格式，字形未修改
 - [霞鶩文楷 TC](https://github.com/lxgw/LxgwWenkaiTC)（LXGW）：`public/fonts/wenkai/`
-- [芫荽](https://github.com/ButTaiwan/iansui)（ButTaiwan）：`public/fonts/iansui/`
+- [cwTeX Q 楷體](https://github.com/l10n-tw/cwtex-q-fonts)（吳聰敏、吳聰慧、李果正、廖辰攀）：`public/fonts/kai/`，GPL-2.0 或更新版本，含字型嵌入 PDF 的例外條款。網站使用的是依常用字切片並將內部字型名稱改為「Honami Kai」的修改版（原字型保留名稱條款），原始字型可在上方連結取得，授權全文見 `public/fonts/kai/license.txt`、`copying.txt`
 - [Klee One](https://github.com/fontworks-fonts/Klee)（Fontworks）：`public/fonts/klee/`
 
-後三套使用 Fontsource 的切片檔，各資料夾內附授權全文 `OFL.txt`。
+霞鶩文楷 TC、Klee One 使用 Fontsource 的切片檔，資料夾內附授權全文 `OFL.txt`。
 
 網站圖示是自己繪製的（田字格＋霞鶩文楷「字」）。

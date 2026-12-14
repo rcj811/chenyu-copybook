@@ -291,7 +291,7 @@ function showFontInfo() {
     <div class="font-sample" style="font-family:'${f.family}', serif">永字八法 春眠不覺曉 あいう ABC 123</div>
     <p>${f.style}</p>
     <table>${rows}</table>
-    ${f.credit ? `<p class="small">作者：${f.credit}｜SIL OFL 1.1 開源授權</p>` : ''}`;
+    ${f.credit ? `<p class="small">作者：${f.credit}｜${f.license || 'SIL OFL 1.1 開源授權'}</p>` : ''}`;
 }
 
 let fontSeq = 0;

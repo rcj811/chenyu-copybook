@@ -14,10 +14,10 @@ export const BUILTIN = [
     credit: 'LXGW（落霞孤鶩）',
   },
   {
-    id: 'iansui', name: '芫荽', family: 'Iansui', css: 'fonts/iansui/font.css', chars: 'fonts/iansui/chars.txt',
-    style: '清秀圓潤的手寫楷體，筆畫柔和，適合小朋友與日常抄寫。',
-    support: { 繁體中文: '約 9,400 字', 簡體中文: '大部分沒有', 日文假名: '有', 注音: '有', 英文數字: '有' },
-    credit: 'ButTaiwan',
+    id: 'kai', name: '楷體（cwTeX Q 楷）', family: 'Honami Kai', css: 'fonts/kai/font.css', chars: 'fonts/kai/chars.txt',
+    style: '傳統正楷，筆畫端正、結構標準，跟課本與書法帖的楷書最接近，適合正式練字。',
+    support: { 繁體中文: '約 13,300 字', 簡體中文: '大部分沒有', 日文假名: '有', 注音: '有', 英文數字: '有' },
+    credit: '吳聰敏、吳聰慧、李果正、廖辰攀（cwTeX Q）', license: 'GPL 2.0（含字型嵌入例外，可放入 PDF）',
   },
   {
     id: 'klee', name: 'Klee One（日文）', family: 'Klee One', css: 'fonts/klee/font.css', chars: 'fonts/klee/chars.txt',
