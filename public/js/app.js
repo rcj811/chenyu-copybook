@@ -357,3 +357,9 @@ function applyTheme(t) {
 }
 document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeSet)));
 applyTheme(document.documentElement.dataset.theme);
+
+// 標題列固定在頂端：把它的高度給左邊面板，避免被蓋住
+const topbar = document.querySelector('.topbar');
+const setHeadH = () => document.documentElement.style.setProperty('--head-h', topbar.offsetHeight + 'px');
+setHeadH();
+if (window.ResizeObserver) new ResizeObserver(setHeadH).observe(topbar); else window.addEventListener('resize', setHeadH);
