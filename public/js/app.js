@@ -74,7 +74,7 @@ $('pdf').addEventListener('click', async () => {
     link.href = pdfUrl; link.download = name;
     if (isIOS) {
       // Safari 要使用者自己點，才會打開 PDF
-      link.textContent = '✅ PDF 好了，點這裡開啟（再按分享 → 列印）';
+      link.textContent = 'PDF 好了，點這裡開啟（再按分享 → 列印）';
       link.hidden = false;
       link.scrollIntoView({ block: 'center', behavior: 'smooth' });
     } else {
@@ -259,7 +259,7 @@ function render() {
   if (curChars) {
     const miss = [...new Set([...state.text].filter(c => c.charCodeAt(0) > 0x7f && !/\s/.test(c) && !curChars.has(c) && !isPunct(c)))];
     $('missing').textContent = miss.length
-      ? `⚠ 有 ${miss.length} 個字「${currentFont().name}」沒有收錄，會用其他字型代替：${miss.slice(0, 30).join('')}${miss.length > 30 ? '…' : ''}`
+      ? `有 ${miss.length} 個字「${currentFont().name}」沒有收錄，會用其他字型代替：${miss.slice(0, 30).join('')}${miss.length > 30 ? '…' : ''}`
       : '';
   }
 }
@@ -345,3 +345,15 @@ initSaves({
     useFont(state.font, true);
   },
 });
+
+// ---------- 網站風格（文書／講堂／碑帖），記在這台裝置 ----------
+const THEME_COLOR = { wenshu: '#3b2a1e', jiangtang: '#1c120b', beitie: '#151413' };
+function applyTheme(t) {
+  if (!THEME_COLOR[t]) t = 'wenshu';
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = THEME_COLOR[t];
+  try { localStorage.setItem('honami-theme', t); } catch (e) {}
+}
+document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => applyTheme(b.dataset.themeSet)));
+applyTheme(document.documentElement.dataset.theme);

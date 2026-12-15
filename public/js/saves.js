@@ -94,7 +94,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     const n = local.readAll().length;
     const up = $('uploadLocal');
     up.hidden = !(store.kind === 'cloud' && n > 0);
-    up.textContent = `⬆ 把這台裝置的 ${n} 個存檔搬到雲端`;
+    up.textContent = `把這台裝置的 ${n} 個存檔搬到雲端`;
     $('openWhere').textContent = store.kind === 'cloud' ? '雲端存檔（任何裝置登入都看得到）' : '這台裝置的存檔';
   }
 
@@ -154,8 +154,8 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     const snap = getSnapshot();
     $('saveName').value = currentId ? currentName : defaultName(snap);
     $('saveOverwrite').hidden = !currentId;
-    $('saveOverwrite').textContent = `💾 儲存（覆蓋「${currentName}」）`;
-    $('saveNew').textContent = currentId ? '💾 另存成新檔' : '💾 儲存';
+    $('saveOverwrite').textContent = `儲存（覆蓋「${currentName}」）`;
+    $('saveNew').textContent = currentId ? '另存成新檔' : '儲存';
     $('saveWhere').textContent = store.kind === 'cloud' ? '存到雲端（任何裝置登入都看得到）' : '存在這台裝置（登入 Google 可存雲端）';
     const chars = [...snap.text.replace(/\s/g, '')].length;
     $('saveInfo').textContent = `內容 ${chars} 字，連同目前所有版面設定一起存。`;
@@ -192,7 +192,7 @@ export function initSaves({ getSnapshot, applySnapshot }) {
     try {
       const id = await store.save(targetId, { name, text: snap.text, settings: snap.settings, chars });
       setCurrent(id, name);
-      msg(`✅ 已儲存「${name}」${store.kind === 'cloud' ? '到雲端' : '在這台裝置'}。`);
+      msg(`已儲存「${name}」${store.kind === 'cloud' ? '到雲端' : '在這台裝置'}。`);
       hideSavePage(false);
       refresh();
     } catch (e) {

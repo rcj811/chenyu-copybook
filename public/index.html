@@ -12,22 +12,37 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2f2b26">
+<meta name="theme-color" content="#3b2a1e">
+<link rel="stylesheet" href="fonts/kai/font.css">
+<script>
+  // 風格要在畫面出現前就套上，避免閃一下
+  try { document.documentElement.dataset.theme = localStorage.getItem('honami-theme') || 'wenshu'; }
+  catch (e) { document.documentElement.dataset.theme = 'wenshu'; }
+</script>
 <meta name="apple-mobile-web-app-title" content="Honami 字帖">
 </head>
 <body>
 <header class="topbar no-print">
-  <h1>Honami 字帖產生器</h1>
+  <div class="brand">
+    <span class="seal" aria-hidden="true">字帖</span>
+    <h1>Honami 字帖產生器</h1>
+  </div>
   <span id="fontStatus" class="status">字型載入中…</span>
+  <div class="theme-switch" role="group" aria-label="網站風格">
+    <span class="ts-label">風格</span>
+    <button type="button" data-theme-set="wenshu">文書</button>
+    <button type="button" data-theme-set="jiangtang">講堂</button>
+    <button type="button" data-theme-set="beitie">碑帖</button>
+  </div>
 </header>
 
 <main class="wrap">
   <aside class="panel no-print">
     <section>
-      <h2 class="big">1. 內容 <small>貼上文章或上傳檔案</small></h2>
+      <h2 class="big"><span class="num">壹</span>內容 <small>貼上文章或上傳檔案</small></h2>
       <textarea id="text" class="content-box" rows="14" placeholder="① 在這裡貼上要練習的文章&#10;&#10;② 或按下面「上傳檔案」選 txt / Word(docx) / PDF"></textarea>
       <div class="row">
-        <label class="btn file">上傳檔案（txt / docx / pdf）
+        <label class="btn file"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>上傳檔案（txt / docx / pdf）
           <input id="file" type="file" accept=".txt,.text,.md,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
         </label>
         <button id="clear" class="btn ghost" type="button">清空</button>
@@ -39,7 +54,7 @@
     </section>
 
     <section>
-      <h2>2. 版面</h2>
+      <h2><span class="num">貳</span>版面</h2>
       <div class="field">
         <span>字型</span>
         <select id="font"></select>
@@ -77,7 +92,7 @@
     </section>
 
     <section>
-      <h2>3. 練習方式</h2>
+      <h2><span class="num">參</span>練習方式</h2>
       <div class="field">
         <span>字的樣式</span>
         <div class="seg" data-name="ink">
@@ -102,14 +117,14 @@
     </section>
 
     <section>
-      <h2>4. 頁首頁尾</h2>
+      <h2><span class="num">肆</span>頁首頁尾</h2>
       <input id="title" type="text" placeholder="標題（可留空）">
       <label class="check"><input id="header" type="checkbox" checked> 顯示標題與「姓名／日期」欄</label>
       <label class="check"><input id="pageNumber" type="checkbox" checked> 顯示頁碼</label>
     </section>
 
     <section class="saves">
-      <h2>5. 存檔</h2>
+      <h2><span class="num">伍</span>存檔</h2>
       <div class="row who-row">
         <span id="who" class="hint"></span>
         <button id="login" class="btn" type="button" hidden>用 Google 登入</button>
@@ -117,15 +132,15 @@
       </div>
       <div id="curName" class="hint"></div>
       <div class="save-btns">
-        <button id="saveBtn" class="btn primary-s" type="button">💾 儲存檔案</button>
-        <button id="openBtn" class="btn" type="button">📂 開啟舊檔</button>
+        <button id="saveBtn" class="btn primary-s" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>儲存檔案</button>
+        <button id="openBtn" class="btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>開啟舊檔</button>
       </div>
-      <button id="newDoc" class="btn ghost" type="button" style="width:100%">📄 開新的一份</button>
+      <button id="newDoc" class="btn ghost" type="button" style="width:100%"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg>開新的一份</button>
       <div id="saveMsg" class="hint"></div>
     </section>
 
     <div class="actions">
-      <button id="pdf" class="btn primary" type="button">⬇ 下載 PDF 列印</button>
+      <button id="pdf" class="btn primary" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>下載 PDF 列印</button>
       <a id="pdfLink" class="btn pdf-link" target="_blank" rel="noopener" hidden></a>
       <div id="summary" class="hint"></div>
       <div id="missing" class="hint warn"></div>
@@ -139,8 +154,8 @@
 
 <div id="savePage" class="open-page no-print" hidden>
   <div class="open-head">
-    <button id="saveBack" class="btn ghost" type="button">← 返回</button>
-    <h2>💾 儲存檔案</h2>
+    <button id="saveBack" class="btn ghost" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>返回</button>
+    <h2>儲存檔案</h2>
     <span id="saveWhere" class="hint"></span>
   </div>
   <div class="open-body">
@@ -148,8 +163,8 @@
     <input id="saveName" type="text" maxlength="100" placeholder="例如：靜夜思 直書 米字格">
     <div id="saveInfo" class="hint"></div>
     <div class="save-page-btns">
-      <button id="saveOverwrite" class="btn primary-s" type="button">💾 儲存（覆蓋目前這份）</button>
-      <button id="saveNew" class="btn primary-s" type="button">💾 存成新檔</button>
+      <button id="saveOverwrite" class="btn primary-s" type="button">儲存（覆蓋目前這份）</button>
+      <button id="saveNew" class="btn primary-s" type="button">存成新檔</button>
       <button id="saveCancel" class="btn ghost" type="button">取消</button>
     </div>
     <div id="savePageMsg" class="hint"></div>
@@ -158,12 +173,12 @@
 
 <div id="openPage" class="open-page no-print" hidden>
   <div class="open-head">
-    <button id="openBack" class="btn ghost" type="button">← 返回</button>
-    <h2>📂 開啟舊檔</h2>
+    <button id="openBack" class="btn ghost" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>返回</button>
+    <h2>開啟舊檔</h2>
     <span id="openWhere" class="hint"></span>
   </div>
   <div class="open-body">
-    <input id="openSearch" type="text" placeholder="🔍 搜尋存檔名稱">
+    <input id="openSearch" type="text" placeholder="搜尋存檔名稱">
     <button id="uploadLocal" class="btn ghost" type="button" hidden></button>
     <div id="openMsg" class="hint"></div>
     <div id="openCount" class="hint"></div>
