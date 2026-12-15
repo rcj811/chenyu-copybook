@@ -349,7 +349,7 @@ initSaves({
 // ---------- 網站風格（文書／講堂／碑帖），記在這台裝置 ----------
 const THEME_COLOR = { wenshu: '#3b2a1e', jiangtang: '#1c120b', beitie: '#151413' };
 function applyTheme(t) {
-  if (!THEME_COLOR[t]) t = 'wenshu';
+  if (!THEME_COLOR[t]) t = 'beitie';
   document.documentElement.dataset.theme = t;
   document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = THEME_COLOR[t];
