@@ -70,6 +70,7 @@ $('pdf').addEventListener('click', async () => {
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     btn.textContent = '字型準備中…';
     await ensureFont(currentFont(), state.text + state.title);
+    await ensureFont(builtin('wenkai'), state.text + state.title); // 缺字補字用
     pdfUrl = await downloadPdf(svgs, name, currentFont().family, (i, n) => { btn.textContent = `產生中… ${i} / ${n} 頁`; });
     link.href = pdfUrl; link.download = name;
     if (isIOS) {
@@ -261,7 +262,7 @@ function render() {
   if (curChars) {
     const miss = [...new Set([...state.text].filter(c => c.charCodeAt(0) > 0x7f && !/\s/.test(c) && !curChars.has(c) && !isPunct(c)))];
     $('missing').textContent = miss.length
-      ? `有 ${miss.length} 個字「${currentFont().name}」沒有收錄，會用其他字型代替：${miss.slice(0, 30).join('')}${miss.length > 30 ? '…' : ''}`
+      ? `有 ${miss.length} 個字「${currentFont().name}」沒有收錄，會用霞鶩文楷代替：${miss.slice(0, 30).join('')}${miss.length > 30 ? '…' : ''}`
       : '';
   }
 }

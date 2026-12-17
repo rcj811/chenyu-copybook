@@ -57,7 +57,7 @@ function drawSVG(ctx, svg) {
 }
 
 export async function downloadPdf(svgs, fileName, family, onProgress) {
-  FONT_STACK = `"${family}", "ChenYu", "BiauKai", "DFKai-SB", "KaiTi", "Noto Serif TC", serif`;
+  FONT_STACK = `"${family}", "LXGW WenKai TC", "BiauKai", "DFKai-SB", "KaiTi", serif`;
   await document.fonts.ready;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
