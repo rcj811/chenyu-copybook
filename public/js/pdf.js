@@ -21,6 +21,7 @@ function strokeStyle(ctx, el) {
 function drawSVG(ctx, svg) {
   for (const el of svg.children) {
     const tag = el.tagName.toLowerCase();
+    if (el.classList && el.classList.contains('fb-mark')) continue; // 缺字記號不印
     ctx.save();
     if (tag === 'line') {
       strokeStyle(ctx, el);

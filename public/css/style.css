@@ -201,6 +201,22 @@ textarea.content-box:focus { outline: 3px solid var(--accent-soft); outline-offs
 .pdf-link { width: 100%; margin-top: 8px; background: var(--ok); border-color: var(--ok); color: #fff; }
 .credit { font-size: var(--fs-12); color: var(--muted); margin: 12px 0 0; line-height: 1.6; }
 
+/* 缺字提醒 */
+.miss-notice {
+  display: flex; gap: 12px; align-items: flex-start; margin-top: 8px; padding: 12px;
+  background: #fff4e0; color: #4a2c06; border: 1px solid #d9822b; border-left: 4px solid #d9822b; border-radius: var(--r-s);
+  font-size: var(--fs-14); line-height: 1.6;
+}
+.miss-notice .ic { width: 20px; height: 20px; color: #b4630f; margin-top: 2px; }
+.miss-notice p { margin: 4px 0 0; }
+.miss-notice .small { font-size: var(--fs-12); color: #6e4a1c; }
+.miss-chars { font-size: var(--fs-16); letter-spacing: 1px; }
+.miss-notice .dot { display: inline-block; width: 0; height: 0; margin-right: 6px; border-style: solid; border-width: 0 10px 10px 0; vertical-align: 1px; }
+.miss-notice .dot.wk { border-color: transparent #d9822b transparent transparent; }
+.miss-notice .dot.sys { border-color: transparent #7b4bb3 transparent transparent; }
+.pages > .miss-notice { width: 100%; max-width: 794px; margin: 0; }
+.fb-mark { cursor: help; }
+
 /* 書案上的白紙 */
 .pages { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 24px; min-width: 0; }
 .page { width: 100%; max-width: 794px; aspect-ratio: 210 / 297; background: #fff; box-shadow: var(--sh-2); }
@@ -294,6 +310,7 @@ textarea.content-box:focus { outline: 3px solid var(--accent-soft); outline-offs
 @media print {
   body { background: #fff; }
   .no-print { display: none !important; }
+  .fb-mark { display: none; }
   .wrap { display: block; padding: 0; }
   .pages { display: block; }
   .page {

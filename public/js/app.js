@@ -18,6 +18,8 @@ let state = { ...DEFAULTS };
 // 每次打開網頁都是全新的（不還原上次內容）；要保留請用「儲存檔案」
 
 let curChars = null; // 目前字型收錄的字（用來提醒缺字）
+let wkChars = null;   // 霞鶩文楷收錄的字（缺字補字用）
+const isMissing = (c) => !!curChars && c.charCodeAt(0) > 0x7f && !/\s/.test(c) && !isPunct(c) && !curChars.has(c);
 
 // ---------- 介面 ----------
 const checks = ['mergeLines', 'indent', 'removePunct', 'header', 'pageNumber', 'traceBlank'];
@@ -65,7 +67,7 @@ $('pdf').addEventListener('click', async () => {
   const btn = $('pdf'), label = btn.textContent, link = $('pdfLink');
   btn.disabled = true; link.hidden = true;
   try {
-    const svgs = [...document.querySelectorAll('#pages svg')];
+    const svgs = [...document.querySelectorAll('#pages .page svg')];
     const name = (state.title.trim() || 'Honami字帖').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     btn.textContent = '字型準備中…';
@@ -199,8 +201,19 @@ function charSVG(g, ch, x, y, fill, opacity, scale = 1, corner = false) {
   return `<text x="${f2(cx)}" y="${f2(by)}" font-size="${f2(fs)}" text-anchor="middle" fill="${fill}"${op}${tr}>${esc(ch)}</text>`;
 }
 
+function fbMark(g, ch, x, y) {
+  if (!isMissing(ch)) return '';
+  const k = g.cell * 0.24, x1 = x + g.cell, wk = !wkChars || wkChars.has(ch);
+  return `<path class="fb-mark" d="M${f2(x1 - k)} ${f2(y)}L${f2(x1)} ${f2(y)}L${f2(x1)} ${f2(y + k)}Z" fill="${wk ? '#d9822b' : '#7b4bb3'}"><title>「${esc(ch)}」此字型沒有，用${wk ? '霞鶩文楷' : '電腦內建字型'}代替</title></path>`;
+}
+
 function cellSVG(g, str, x, y, fill, opacity) {
   const cs = [...str];
+  const mark = fbMark(g, cs[0], x, y);
+  if (mark) return mark + cellSVG0(g, cs, x, y, fill, opacity);
+  return cellSVG0(g, cs, x, y, fill, opacity);
+}
+function cellSVG0(g, cs, x, y, fill, opacity) {
   if (cs.length === 1) return charSVG(g, cs[0], x, y, fill, opacity);
   // 行尾擠進來的標點
   return charSVG(g, cs[0], x, y, fill, opacity) + cs.slice(1).map(c => charSVG(g, c, x, y, fill, opacity, 0.7, true)).join('');
@@ -254,17 +267,34 @@ function render() {
     }
     return `<div class="page"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${A4.w} ${A4.h}">${grid}${body}${headerSVG(g, pi + 1, pages.length)}</svg></div>`;
   }).join('');
-  $('pages').innerHTML = html;
+  $('pages').innerHTML = '<div id="previewNotice" class="miss-notice no-print" role="status" hidden></div>' + html;
 
   const perPage = g.perLine + ' 字 × ' + g.linesPerPage + (g.vertical ? ' 欄' : ' 行');
   $('summary').textContent = `共 ${charCount} 字，${pages.length} 頁（每頁 ${perPage}）`;
   $('pages').style.setProperty('--cbfont', `"${currentFont().family}"`);
-  if (curChars) {
-    const miss = [...new Set([...state.text].filter(c => c.charCodeAt(0) > 0x7f && !/\s/.test(c) && !curChars.has(c) && !isPunct(c)))];
-    $('missing').textContent = miss.length
-      ? `有 ${miss.length} 個字「${currentFont().name}」沒有收錄，會用霞鶩文楷代替：${miss.slice(0, 30).join('')}${miss.length > 30 ? '…' : ''}`
-      : '';
+  showMissing();
+}
+
+// 缺字提醒：字型選單下方、預覽上方都顯示，並說清楚用哪套字型代替
+function showMissing() {
+  const f = currentFont();
+  const boxes = [$('fontMiss'), $('previewNotice')];
+  const miss = curChars ? [...new Set([...state.text].filter(isMissing))] : [];
+  if (!miss.length) {
+    for (const b of boxes) { b.hidden = true; b.innerHTML = ''; }
+    $('missing').textContent = '';
+    return;
   }
+  const byWk = wkChars ? miss.filter(c => wkChars.has(c)) : miss;
+  const bySys = wkChars ? miss.filter(c => !wkChars.has(c)) : [];
+  const list = (arr) => `<span class="miss-chars">${arr.slice(0, 40).map(esc).join('、')}${arr.length > 40 ? ` …等 ${arr.length} 字` : ''}</span>`;
+  let html = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+    <div><b>「${esc(f.name)}」缺 ${miss.length} 個字，已用其他字型代替</b>`;
+  if (byWk.length) html += `<p><i class="dot wk"></i>改用<b>霞鶩文楷</b>（${byWk.length} 字）：${list(byWk)}</p>`;
+  if (bySys.length) html += `<p><i class="dot sys"></i>霞鶩文楷也沒有，改用<b>電腦內建字型</b>（${bySys.length} 字，各裝置看起來可能不同）：${list(bySys)}</p>`;
+  html += `<p class="small">預覽中格子右上角有小三角的就是代替的字（列印與 PDF 不會出現三角）。</p></div>`;
+  for (const b of boxes) { b.innerHTML = html; b.hidden = false; }
+  $('missing').textContent = `缺字 ${miss.length} 個，已用其他字型代替（詳見預覽上方說明）`;
 }
 
 // 字型載入
@@ -319,6 +349,7 @@ async function useFont(id, quiet) {
 $('font').addEventListener('change', e => useFont(e.target.value));
 
 async function initFonts() {
+  fontChars(builtin('wenkai')).then(set => { wkChars = set; render(); });
   // 已取消「上傳自己的字型」：清掉以前存在這台裝置的上傳字型
   try { indexedDB.deleteDatabase('chenyu-copybook-fonts'); } catch (e) {}
   fillFontSelect();
