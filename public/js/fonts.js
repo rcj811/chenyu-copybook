@@ -26,12 +26,6 @@ export const BUILTIN = [
     credit: '中華民國教育部', license: 'CC 姓名標示－禁止改作 3.0 臺灣（原檔未修改）',
   },
   {
-    id: 'xing', center: 0.367, name: '行書風（Yuji Mai）', family: 'Yuji Mai', css: 'fonts/yujimai/font.css', chars: 'fonts/yujimai/chars.txt',
-    style: '日本書法家片岡祐二的毛筆字，筆勢流動、帶連筆，接近行書。這是日文字型：約 6 成常用繁體字有收，部分字是日本寫法或缺字（缺的字會用其他字型代替）。',
-    support: { 繁體中文: '部分（約 6 成常用繁體字）', 簡體中文: '部分', 日文假名: '完整', 注音: '沒有', 英文數字: '有' },
-    credit: '片岡祐二書、Kinuta Font Factory',
-  },
-  {
     id: 'klee', center: 0.355, name: 'Klee One（日文）', family: 'Klee One', css: 'fonts/klee/font.css', chars: 'fonts/klee/chars.txt',
     style: '日本教科書體，像老師在黑板上寫的字，適合做日文字帖。',
     support: { 繁體中文: '部分（以日文漢字為主，常有缺字）', 簡體中文: '大部分沒有', 日文假名: '完整', 注音: '沒有', 英文數字: '有' },
