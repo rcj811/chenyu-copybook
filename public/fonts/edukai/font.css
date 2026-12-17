@@ -1,0 +1,6 @@
+/* 中華民國教育部 eduKai.ttf：創用CC 姓名標示-禁止改作 3.0 臺灣，原檔未修改 */
+@font-face {
+  font-family: 'MOE Kai';
+  src: url(./eduKai.ttf) format('truetype');
+  font-display: swap;
+}

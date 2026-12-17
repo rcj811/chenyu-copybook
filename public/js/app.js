@@ -191,8 +191,8 @@ function charSVG(g, ch, x, y, fill, opacity, scale = 1, corner = false) {
     if (g.vertical) { cx = x + cell * 0.78; cy = y + cell * 0.8; }
     else { cx = x + cell * 0.82; cy = y + cell * 0.72; }
   }
-  // 這套字型的字身中心約在基線上方 0.37em
-  const by = cy + fs * 0.37;
+  // 字身中心在基線上方多少 em（每套字型不同，見 fonts.js 的 center）
+  const by = cy + fs * glyphCenter;
   const op = opacity < 1 ? ` fill-opacity="${opacity}"` : '';
   const tr = rotate ? ` transform="rotate(90 ${f2(cx)} ${f2(cy)})"` : '';
   return `<text x="${f2(cx)}" y="${f2(by)}" font-size="${f2(fs)}" text-anchor="middle" fill="${fill}"${op}${tr}>${esc(ch)}</text>`;
@@ -222,7 +222,9 @@ function headerSVG(g, pageNo, total) {
   return s;
 }
 
+let glyphCenter = 0.36;
 function render() {
+  glyphCenter = (currentFont().center) || 0.36;
   const opt = {
     cell: state.cell, direction: state.direction, header: state.header, pageNumber: state.pageNumber,
     mergeLines: state.mergeLines, removePunct: state.removePunct, indent: state.indent,

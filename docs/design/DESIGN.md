@@ -21,7 +21,7 @@
 
 ## 字體（全站最多兩種）
 
-- 標題：`Honami Kai`（cwTeX Q 楷切片，只下載用到的字）。
+- 標題：`LXGW WenKai TC`（霞鶩文楷 TC 切片，只下載用到的字）。
 - 內文：系統宋體 `"Noto Serif TC", "Songti TC", "PMingLiU", serif`。
 - 字級階梯：12 / 14 / 16 / 20 / 28 / 40。內文行高 1.7。不用斜體。
 
